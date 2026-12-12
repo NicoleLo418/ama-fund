@@ -42,7 +42,7 @@
   ];
 
   const $ = (sel) => document.querySelector(sel);
-  const APP_VERSION = '2026-10-21a';
+  const APP_VERSION = '2026-12-12a';
   // 「傳總表到群組」按鈕：Nicole 確認文字範本後改成 true
   const SEND_SUMMARY_ENABLED = true;
   const dlog = window.__debugLog || function () {}; // 診斷模式（?debug=1）才有作用
@@ -855,6 +855,7 @@
         <h2 class="summary-title">${esc(d.labels.elder)}基金總表 <span class="summary-date">${esc(shortDate(d.date))} 更新</span></h2>
         ${d.period ? `<p class="summary-period">${esc(shortDate(d.period.date))} 從${esc(d.labels.elder)}帳戶領出 ${money(d.period.amount)} 元</p>` : ''}
         ${d.lastPeriodText ? `<p class="summary-last">${esc(d.lastPeriodText)}</p>` : ''}
+        ${(d.directLines || []).map((l) => `<p class="summary-last">${esc(l)}</p>`).join('')}
 
         <section class="summary-block">
           <div class="summary-label">💰 ${esc(d.labels.manager)}手上現金</div>
