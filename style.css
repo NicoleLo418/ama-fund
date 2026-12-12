@@ -252,11 +252,15 @@ details > summary { cursor: pointer; padding: 8px 0; font-weight: 700; min-heigh
 .summary-last { font-size: 17px; color: var(--muted); margin: -8px 0 12px; }
 
 /* 總表：每月花費 */
-.month-nums { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: right; font-size: 21px; font-variant-numeric: tabular-nums; }
-.month-head { font-size: 17px; font-weight: 700; color: var(--muted); margin-top: 8px; }
-.month-row { border-top: 1px solid var(--line); padding: 8px 0; }
-.month-name { font-size: 20px; font-weight: 800; }
-.month-partial { font-size: 17px; font-weight: 600; color: var(--muted); }
-.month-note { font-size: 17px; color: var(--muted); overflow-wrap: anywhere; }
-.month-avg { border-top: 3px solid var(--primary); margin-top: 4px; padding-bottom: 0; }
-.month-avg .month-nums { font-weight: 800; }
+.month-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 62px 62px 62px; column-gap: 6px; align-items: baseline;
+  border-top: 1px solid var(--line); padding: 9px 0; font-size: 19px; text-align: right; font-variant-numeric: tabular-nums;
+}
+.month-row > :first-child { text-align: left; font-weight: 700; }
+.month-head { border-top: none; padding: 6px 0 4px; font-size: 17px; font-weight: 700; color: var(--muted); }
+.month-avg { font-weight: 700; background: var(--primary-soft); margin: 0 -8px; padding: 9px 8px; border: none; border-radius: 8px; }
+.month-avg > :first-child { font-size: 17px; }
+.month-row b { font-weight: 700; }
+.month-avg + .month-row { border-top: none; }
+.summary-block .month-row:last-child { padding-bottom: 0; }
+.month-note { grid-column: 1 / -1; text-align: left; font-size: 17px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }

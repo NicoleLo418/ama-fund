@@ -42,7 +42,7 @@
   ];
 
   const $ = (sel) => document.querySelector(sel);
-  const APP_VERSION = '2026-12-12b';
+  const APP_VERSION = '2026-12-12f';
   // 「傳總表到群組」按鈕：Nicole 確認文字範本後改成 true
   const SEND_SUMMARY_ENABLED = true;
   const dlog = window.__debugLog || function () {}; // 診斷模式（?debug=1）才有作用
@@ -849,7 +849,6 @@
     }
     if (state.tab !== 'summary') return;
     state.summary = d;
-    const max = Math.max(1, ...d.monthCategories.map((c) => c.amount));
     app.innerHTML = `
       <div class="summary">
         <h2 class="summary-title">${esc(d.labels.elder)}基金總表 <span class="summary-date">${esc(shortDate(d.date))} 更新</span></h2>
@@ -877,35 +876,47 @@
           ${d.settledNow.map((p) => `<div class="summary-settled">${esc(p.name)} <span class="summary-settled-date">${esc(shortDate(p.date))} 已結清</span></div>`).join('')}
         </section>` : ''}
 
-        <section class="summary-block">
-          <div class="summary-label">📊 本期各分類支出${d.period ? '（' + esc(shortDate(d.period.date)) + '～' + esc(shortDate(d.date)) + '）' : ''}　<b>共 ${money(d.monthTotal)} 元</b></div>
-          ${d.monthCategories.map((c) => `
-            <div class="bar-row">
-              <span>${esc(showCat(c.category))}</span>
-              <div class="bar-track"><div class="bar-fill" style="width:${(c.amount / max * 100).toFixed(1)}%"></div></div>
-              <span class="bar-value">${money(c.amount)}</span>
-            </div>${c.detail ? `<div class="summary-item">${esc(c.detail)}</div>` : ''}`).join('') || '<p>（沒有）</p>'}
-        </section>
+        ${averageBlock(d.monthly)}
         ${monthlyBlock(d.monthly)}
       </div>
     `;
   }
 
-  /** 每月花費（依日曆月份）：日常開銷｜特別支出｜合計，最下面是完整月份的平均 */
+  /** 平均用到的完整月份，例如「10+11月」 */
+  const usedMonths = (m) => m.months.filter((x) => !x.partial).reverse().map((x) => Number(x.month.slice(5))).join('+') + '月';
+
+  /** 平均每個月各分類花多少（只用完整月份） */
+  function averageBlock(m) {
+    const cats = (m && m.average && m.average.categories) || [];
+    if (!cats.length) return '';
+    const max = Math.max(...cats.map((c) => c.amount));
+    return `
+        <section class="summary-block">
+          <div class="summary-label">📊 平均分類支出(${usedMonths(m)})</div>
+          ${cats.map((c) => `
+            <div class="bar-row">
+              <span>${esc(showCat(c.category))}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${(c.amount / max * 100).toFixed(1)}%"></div></div>
+              <span class="bar-value">${money(c.amount)}</span>
+            </div>`).join('')}
+        </section>`;
+  }
+
+  /** 每月花費（依日曆月份）：月份｜日常｜特別｜合計，平均（只用完整月份）在最上面 */
   function monthlyBlock(m) {
     if (!m || !m.months.length) return '';
-    const row = (title, sub, x, cls) => `
-      <div class="month-row ${cls || ''}">
-        <div class="month-name">${esc(title)}${sub ? `<span class="month-partial">（${esc(sub)}）</span>` : ''}</div>
-        <div class="month-nums"><span>${money(x.daily)}</span><span>${money(x.special)}</span><b>${money(x.total)}</b></div>
-        ${x.specialNote ? `<div class="month-note">特別支出（${esc(x.specialNote)}）</div>` : ''}
-      </div>`;
+    const num = (x) => Number(x.month.slice(5));
+    const thisYear = m.months[0].month.slice(0, 4);
+    const name = (x) => (x.month.slice(0, 4) === thisYear ? '' : x.month.slice(2, 4) + '年') + num(x) + '月';
+    const row = (title, x, cls) => `<div class="month-row ${cls || ''}"><span>${esc(title)}</span>
+      <span>${money(x.daily)}</span><span>${money(x.special)}</span><b>${money(x.total)}</b>
+      ${x.special && x.specialNote ? `<div class="month-note">特別：${esc(x.specialNote)}</div>` : ''}</div>`;
     return `
         <section class="summary-block">
           <div class="summary-label">📅 每月花費</div>
-          <div class="month-nums month-head"><span>日常開銷</span><span>特別支出</span><span>合計</span></div>
-          ${m.months.map((x) => row(x.name, x.partial, x)).join('')}
-          ${m.average ? row('平均每月', '只算完整的 ' + m.average.count + ' 個月：' + (m.average.count > 2 ? m.average.names[0] + '～' + m.average.names[m.average.count - 1] : m.average.names.join('、')), m.average, 'month-avg') : ''}
+          <div class="month-row month-head"><span></span><span>日常</span><span>特別</span><span>合計</span></div>
+          ${m.average ? row('平均(' + usedMonths(m) + ')', m.average, 'month-avg') : ''}
+          ${m.months.map((x) => row(name(x), x)).join('')}
         </section>`;
   }
 
