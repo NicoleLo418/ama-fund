@@ -42,7 +42,7 @@
   ];
 
   const $ = (sel) => document.querySelector(sel);
-  const APP_VERSION = '2026-12-12a';
+  const APP_VERSION = '2026-12-12b';
   // 「傳總表到群組」按鈕：Nicole 確認文字範本後改成 true
   const SEND_SUMMARY_ENABLED = true;
   const dlog = window.__debugLog || function () {}; // 診斷模式（?debug=1）才有作用
@@ -886,8 +886,27 @@
               <span class="bar-value">${money(c.amount)}</span>
             </div>${c.detail ? `<div class="summary-item">${esc(c.detail)}</div>` : ''}`).join('') || '<p>（沒有）</p>'}
         </section>
+        ${monthlyBlock(d.monthly)}
       </div>
     `;
+  }
+
+  /** 每月花費（依日曆月份）：日常開銷｜特別支出｜合計，最下面是完整月份的平均 */
+  function monthlyBlock(m) {
+    if (!m || !m.months.length) return '';
+    const row = (title, sub, x, cls) => `
+      <div class="month-row ${cls || ''}">
+        <div class="month-name">${esc(title)}${sub ? `<span class="month-partial">（${esc(sub)}）</span>` : ''}</div>
+        <div class="month-nums"><span>${money(x.daily)}</span><span>${money(x.special)}</span><b>${money(x.total)}</b></div>
+        ${x.specialNote ? `<div class="month-note">特別支出（${esc(x.specialNote)}）</div>` : ''}
+      </div>`;
+    return `
+        <section class="summary-block">
+          <div class="summary-label">📅 每月花費</div>
+          <div class="month-nums month-head"><span>日常開銷</span><span>特別支出</span><span>合計</span></div>
+          ${m.months.map((x) => row(x.name, x.partial, x)).join('')}
+          ${m.average ? row('平均每月', '只算完整的 ' + m.average.count + ' 個月：' + (m.average.count > 2 ? m.average.names[0] + '～' + m.average.names[m.average.count - 1] : m.average.names.join('、')), m.average, 'month-avg') : ''}
+        </section>`;
   }
 
   // ----- 傳總表到群組（liff.sendMessages：以大嫂本人身分送出，不計費） -----

@@ -250,3 +250,13 @@ details > summary { cursor: pointer; padding: 8px 0; font-weight: 700; min-heigh
 .bar-row { grid-template-columns: 5.2em 1fr auto; }
 .bar-row > span:first-child { white-space: nowrap; }
 .summary-last { font-size: 17px; color: var(--muted); margin: -8px 0 12px; }
+
+/* 總表：每月花費 */
+.month-nums { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: right; font-size: 21px; font-variant-numeric: tabular-nums; }
+.month-head { font-size: 17px; font-weight: 700; color: var(--muted); margin-top: 8px; }
+.month-row { border-top: 1px solid var(--line); padding: 8px 0; }
+.month-name { font-size: 20px; font-weight: 800; }
+.month-partial { font-size: 17px; font-weight: 600; color: var(--muted); }
+.month-note { font-size: 17px; color: var(--muted); overflow-wrap: anywhere; }
+.month-avg { border-top: 3px solid var(--primary); margin-top: 4px; padding-bottom: 0; }
+.month-avg .month-nums { font-weight: 800; }
